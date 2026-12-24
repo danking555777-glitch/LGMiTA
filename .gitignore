@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.idea/
+.vscode/
+
+# Training artifacts
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.engine
+*.trt
+*.log
+*.tfevents.*
+/output/
+/logs/
+/checkpoints/
+
+# Docs binaries
+*.docx
+*.pdf

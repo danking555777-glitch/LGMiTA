@@ -1,0 +1,37 @@
+# P3-C: deformable attention at P3, AIFI (vanilla) at P5, 1280 input.
+#
+# The cheap baseline that a reviewer will ask for: "why not just use a
+# Deformable-DETR style deformable encoder?".  Its cost is linear in the token
+# count (8 heads x 4 points x 25600 locations), so it is the real competitor to
+# MiTA at P3, not vanilla attention.
+#
+# If P3-C matches P3-B in accuracy then MiTA buys nothing at P3 and the
+# placement story collapses to "any linear-cost attention would do".  This run
+# is therefore the honesty check on the whole P3 route.
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_1280.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/p3/P3-C_msda
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 24
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [0, 2]
+  attn_type: [msda, vanilla]
+  msda_points: 4

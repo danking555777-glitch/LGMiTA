@@ -1,0 +1,11 @@
+__include__: [
+  '../dataset/coco20_fullval_detection.yml',
+  '../runtime.yml',
+  '../include/recipe_controlled.yml',
+  '../include/detr_r50vd.yml',
+]
+
+output_dir: ./output/controlled/detr_r50_640_vanilla
+
+DETRTransformer:
+  attn_type: vanilla

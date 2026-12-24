@@ -1,0 +1,22 @@
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_1280.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/eval_1280_mita
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+
+val_dataloader:
+  num_workers: 4
+
+HybridEncoder:
+  attn_type: mita
+  mita_pool_size: 5
+  mita_topk: 16

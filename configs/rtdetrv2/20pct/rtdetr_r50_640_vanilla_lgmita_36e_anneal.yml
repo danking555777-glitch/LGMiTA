@@ -1,0 +1,37 @@
+# V-LG2 (LG-MiTA global residual in CCFM), 36 epochs, ANNEALED learning rate.
+#
+# The only variant with a positive, sign-consistent effect (+0.426 AP versus the
+# capacity-matched V-C2 over 5 seeds).  This annealed version is the one to use
+# when the result must be reported as a converged number.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/anneal/V-LG2_anneal36
+
+use_amp: True
+use_ema: True
+epoches: 36
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  attn_type: vanilla
+  fuse_type: lg_mita
+  fuse_blocks: [0]
+  fuse_local_blocks: 2
+  fuse_ffn: 1024
+  fuse_pool_size: 5
+  fuse_topk: 16
+  fuse_level_embed: True
+  fuse_gamma_init: 0.0
+  fuse_global_scale: 0.1

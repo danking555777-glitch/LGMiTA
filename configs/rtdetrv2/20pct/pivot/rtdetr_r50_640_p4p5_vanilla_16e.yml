@@ -1,0 +1,40 @@
+# R3-A: global context at P4 + P5, both vanilla multi-head attention.
+#
+# RT-DETR's AIFI only runs at stride 32 (P5, 400 tokens at 640). The stride-16
+# level (P4, 1600 tokens), where most medium objects live, gets no global
+# context at all. This run asks the cheapest question first: does adding a
+# global encoder layer at P4 help accuracy at all?
+#
+# Cost is small at 640: P4 attention is 2*1600^2*256 = 1.31 GMACs and its FFN
+# 0.84 GMACs, i.e. about 3.5% of the 68 GMAC model. So at P4 there is no
+# efficiency argument to make - this is a pure accuracy screen. If it shows
+# nothing, the P3 experiment (where MiTA actually saves FLOPs) is not worth
+# two weeks.
+#
+# 16 epochs for screening: 8 epochs is too noisy (Kendall tau between the 8ep
+# and 36ep rankings is only 0.72, and the early epochs are dominated by
+# regularisation effects).
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_640.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/pivot/R3-A_p4p5_vanilla
+
+use_amp: True
+use_ema: True
+epoches: 16
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [1, 2]
+  attn_type: [vanilla, vanilla]

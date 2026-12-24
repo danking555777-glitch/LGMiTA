@@ -1,0 +1,30 @@
+# VisDrone2019-DET baseline (RT-DETRv2-R50, 640, 36ep annealed), for small-object
+# experiments.  Data: convert first with
+#   python tools/convert_visdrone2coco.py --root E:/Learning/datasets/visdrone \
+#       --out-dir E:/Learning/datasets/visdrone/coco --splits train val test-dev
+# Note: VisDrone raw images are 1920x1080 or 2000x1500; here they are resized to
+# 640x640 following the RT-DETR default recipe.  A higher resolution (e.g. 960)
+# is a separate experiment.
+__include__: [
+  '../../dataset/visdrone_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/visdrone/V-C3_36e_anneal
+
+use_amp: True
+use_ema: True
+epoches: 36
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  attn_type: vanilla

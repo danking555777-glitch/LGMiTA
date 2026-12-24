@@ -1,0 +1,45 @@
+# V-LG2 with global_scale 0.5 (effective residual strength ~7%).
+#
+# Dose-response probe.  The default LG-MiTA uses global_scale 0.1 and the learned
+# gate settles at |gamma| ~ 0.14, so the branch contributes about 1.4% of the
+# fused output.  Raising global_scale to 0.5 lifts that to roughly 7%, which
+# tests whether the optimal intensity is really as low as 1.4% or whether the
+# default simply under-used the branch.
+#
+# Why this matters for the paper: the P4 (R3) and AIFI experiments inject global
+# context at ~100% strength and give nothing, while the CCFM branch at 1.4%
+# gives +0.43.  Those two effects differ in BOTH placement and intensity, so the
+# current results cannot attribute the gain to placement alone.  Sweeping the
+# intensity separates the two.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/dose/V-LG2_gs05
+
+use_amp: True
+use_ema: True
+epoches: 36
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  attn_type: vanilla
+  fuse_type: lg_mita
+  fuse_blocks: [0]
+  fuse_local_blocks: 2
+  fuse_ffn: 1024
+  fuse_pool_size: 5
+  fuse_topk: 16
+  fuse_level_embed: True
+  fuse_gamma_init: 0.0
+  fuse_global_scale: 0.5

@@ -1,0 +1,25 @@
+__include__: [
+  '../../dataset/coco20_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_1280.yml',
+  '../include/optimizer.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/rtdetr_r50_1280_vanilla
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 8
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 4
+
+val_dataloader:
+  num_workers: 4
+
+HybridEncoder:
+  attn_type: vanilla

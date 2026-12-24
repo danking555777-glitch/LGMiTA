@@ -1,0 +1,22 @@
+# P3S-A: P3-free + P4 DetailFusion + P3* reconstructed from C2/D3.
+# 36-epoch annealed recipe; pilot runs override epoches=16.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd_p3sa.yml',
+]
+
+output_dir: ./output/20pct/p3sa/P3S-A_anneal36
+
+use_amp: True
+use_ema: True
+epoches: 36
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0

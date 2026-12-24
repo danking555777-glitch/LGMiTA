@@ -1,0 +1,39 @@
+# P3-A: vanilla global attention at P3 + AIFI at P5, 1280 input.
+#
+# Upper bound for the "global context at the highest resolution" question, and
+# the accuracy reference that MiTA has to match at 1/47 of the cost.
+#
+# This is the expensive run: P3 at 1280 is 160x160 = 25600 tokens, so the
+# attention map alone is 2*25600^2*256 = 336 GMACs on top of the 272 GMAC
+# baseline, i.e. about 2.26x the training cost of the plain model
+# (~58 h instead of ~26 h).  It is nevertheless worth running once: without it
+# we cannot say whether MiTA loses anything at P3.
+#
+# 24 epochs to keep it tractable; every P3 run and the baseline use the same
+# schedule so the comparison stays clean.
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_1280.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/p3/P3-A_vanilla
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 24
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [0, 2]
+  attn_type: [vanilla, vanilla]

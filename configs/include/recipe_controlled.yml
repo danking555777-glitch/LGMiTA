@@ -1,0 +1,90 @@
+# Shared training recipe for the controlled DETR vs RT-DETR comparison.
+# Four runs (DETR/RT-DETR x vanilla/MiTA) include this file unchanged, so the
+# only difference between matched runs is the attention module.
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox', ]
+
+num_classes: 80
+remap_mscoco_category: True
+# softmax-CE classification for every run, including RT-DETR
+use_focal_loss: False
+
+epoches: 24
+use_amp: True
+use_ema: False
+clip_max_norm: 0.1
+checkpoint_freq: 100
+print_freq: 100
+accumulate: 1
+sync_bn: True
+find_unused_parameters: False
+
+train_dataloader:
+  dataset:
+    transforms:
+      type: Compose
+      ops:
+        - {type: RandomPhotometricDistort, p: 0.5}
+        - {type: RandomHorizontalFlip}
+        - {type: Resize, size: [640, 640]}
+        - {type: SanitizeBoundingBoxes, min_size: 1}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+        - {type: ConvertBoxes, fmt: 'cxcywh', normalize: True}
+  shuffle: True
+  total_batch_size: 8
+  num_workers: 4
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+    scales: [640]
+    stop_epoch: 1000
+
+val_dataloader:
+  dataset:
+    transforms:
+      type: Compose
+      ops:
+        - {type: Resize, size: [640, 640]}
+        - {type: ConvertPILImage, dtype: 'float32', scale: True}
+  shuffle: False
+  total_batch_size: 8
+  num_workers: 4
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm).*$'
+      lr: 0.00001
+    -
+      params: '^(?=.*(?:encoder|decoder|transformer))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.
+  lr: 0.0001
+  betas: [0.9, 0.999]
+  weight_decay: 0.0001
+
+lr_scheduler:
+  type: MultiStepLR
+  milestones: [1000]
+  gamma: 0.1
+
+lr_warmup_scheduler:
+  type: LinearWarmup
+  warmup_duration: 500
+
+# shared criterion: softmax CE + L1 + GIoU, Hungarian matching
+DetrCriterion:
+  weight_dict: {loss_ce: 1, loss_bbox: 5, loss_giou: 2}
+  losses: ['labels', 'boxes']
+  matcher:
+    type: HungarianMatcher
+    weight_dict: {cost_class: 1, cost_bbox: 5, cost_giou: 2}
+
+RTDETRPostProcessor:
+  num_top_queries: 300

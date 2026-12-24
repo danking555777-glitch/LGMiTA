@@ -1,0 +1,53 @@
+# VisDrone2019-DET (10 classes), COCO-format annotations produced by
+#   tools/convert_visdrone2coco.py
+# Images: E:/Learning/datasets/visdrone/VisDrone2019-DET-{train,val}/images
+# Annotations: E:/Learning/datasets/visdrone/coco/annotations/instances_{train,val}.json
+#
+# VisDrone classes (mapped to category ids 0..9):
+#   pedestrian, people, bicycle, car, van, truck, tricycle,
+#   awning-tricycle, bus, motor
+# Note: ignored regions (class 0 in raw labels) and "others" (class 11) are
+# dropped by the converter.
+
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox', ]
+
+num_classes: 10
+remap_mscoco_category: False
+
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: E:/Learning/datasets/visdrone/VisDrone2019-DET-train/images
+    ann_file: E:/Learning/datasets/visdrone/coco/annotations/instances_train.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: True
+  num_workers: 0
+  drop_last: True
+  collate_fn:
+    type: BatchImageCollateFunction
+
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: CocoDetection
+    img_folder: E:/Learning/datasets/visdrone/VisDrone2019-DET-val/images
+    ann_file: E:/Learning/datasets/visdrone/coco/annotations/instances_val.json
+    return_masks: False
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: False
+  num_workers: 0
+  drop_last: False
+  collate_fn:
+    type: BatchImageCollateFunction

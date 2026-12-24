@@ -1,0 +1,33 @@
+# R3-C: MiTA at both P4 and P5.
+#
+# Redundancy check. The CCFM experiment showed that AIFI-MiTA and the fusion
+# global branch interact negatively (V-LG2 45.87 vs M-LG2 45.55), i.e. global
+# context injected twice is worse than once. This run tests whether the same
+# holds for two encoder levels: if R3-C <= R3-B, then "inject global context
+# once" is a general design rule rather than a quirk of the fusion block.
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_640.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/pivot/R3-C_p4p5_mita
+
+use_amp: True
+use_ema: True
+epoches: 16
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [1, 2]
+  attn_type: [mita, mita]
+  mita_pool_size: 5
+  mita_topk: 16

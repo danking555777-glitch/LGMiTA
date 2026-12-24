@@ -1,0 +1,25 @@
+# P3S-A at 1280 / 16ep: current P3* model, same recipe as P3S-A_16e
+# (20% COCO, seed 0, AMP+EMA, workers=0, optimizer_anneal_36e) but with
+# 1280 input and eval_spatial_size 1280.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_1280.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd_p3sa.yml',
+]
+
+output_dir: ./output/20pct/p3sa_1280_16e
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 16
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0

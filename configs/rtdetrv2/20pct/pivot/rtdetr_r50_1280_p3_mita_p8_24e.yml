@@ -1,0 +1,55 @@
+# P3-B8: MiTA global attention at P3 with pool_size 8 (M = 64 landmarks).
+#
+# MAIN CONFIG for the P3 experiment, replacing the pool_size 16 version.
+#
+# Why pool 8 instead of 16
+# ------------------------
+# MiTA's per-layer cost is dominated by the compression branch, ~4*M*N*d, which
+# is linear in the landmark count M = pool_size^2.  At P3 / 1280 (N = 25600) the
+# measured single-layer forward latency is:
+#
+#     pool   M     compression GMACs   attention ms   [B,H,M,N] size (fp16)
+#      5     25          0.66               4.82            10 MB
+#      8     64          1.68               5.64            26 MB
+#     16    256          6.71              10.94           105 MB
+#
+# pool 16 made the attention layer 2.3x more expensive than pool 5, purely from
+# the landmark bookkeeping -- 98% of the layer's arithmetic was compression, not
+# attention.  pool 8 keeps a usable landmark granularity (160x160 px per
+# landmark, versus 256x256 at pool 5 and 80x80 at pool 16) at 5.64 ms, which is
+# only 17% slower than pool 5 and 48% faster than pool 16.
+#
+# Cost trade-off against the alternatives at P3/1280, end to end:
+#     baseline (attention only at P5)      41.61 ms   1.00x
+#     + deformable attention at P3         43.29 ms   1.04x
+#     + MiTA at P3, pool 8                ~47.3 ms    1.14x
+#     + MiTA at P3, pool 16                53.28 ms   1.28x
+#     + vanilla attention at P3            73.33 ms   1.76x
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_1280.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/p3/P3-B8
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 24
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [0, 2]
+  attn_type: [mita, vanilla]
+  mita_pool_size: 8
+  mita_topk: 16

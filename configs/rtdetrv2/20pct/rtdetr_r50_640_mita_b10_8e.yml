@@ -1,0 +1,28 @@
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+# B10: AIFI MiTA + CCFM CNN (same recipe as the existing 640_mita run,
+# written to a separate output dir so the earlier baseline is preserved).
+output_dir: ./output/20pct/rtdetr_r50_640_mita_b10
+
+use_amp: True
+use_ema: True
+epoches: 8
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 4
+
+val_dataloader:
+  num_workers: 4
+
+HybridEncoder:
+  attn_type: mita
+  mita_pool_size: 5
+  mita_topk: 16
+  fuse_type: cnn

@@ -1,0 +1,55 @@
+# P3-B16: MiTA global attention at P3 with pool_size 16 (M = 256 landmarks).
+#
+# MAIN CONFIG for the P3 placement study.
+#
+# Why pool_size 16 and not the default 5
+# --------------------------------------
+# P3 at 1280 is 160x160 = 25600 tokens. The default pool_size=5 builds only 25
+# landmarks, so each landmark average-pools a 32x32 token region, i.e. 256x256
+# pixels. A COCO "small" object (32 px) then occupies 1/64 of one landmark's
+# area and is washed out by the average -- which directly attacks the very
+# hypothesis this experiment tests (that small objects benefit from P3 global
+# context). pool_size=16 gives 256 landmarks, each covering 10x10 tokens
+# (80x80 px), which is about 2.5x a small object instead of 8x.
+#
+# Cost of the denser landmarks, measured at 25600 tokens, batch 2, fp16:
+#
+#     pool   M    attn GMACs   fwd+bwd      peak     vs vanilla fwd+bwd
+#      5     25      0.87       33.4 ms    1.71 GB        7.8x faster
+#     10    100      2.83       38.6 ms    2.16 GB        6.7x faster
+#     16    256      6.92       69.5 ms    3.39 GB        3.7x faster
+#   vanilla   -    335.5      258.9 ms    0.49 GB        1x
+#
+# So even with 256 landmarks MiTA is still 3.7x faster than full attention and
+# still 48x cheaper in FLOPs. The efficiency story survives.
+#
+# The comparison point is P3-B5 (same config, pool_size 5), so the only
+# variable between the two runs is the landmark budget.
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_1280.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/p3/P3-B16
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 24
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [0, 2]
+  attn_type: [mita, vanilla]
+  mita_pool_size: 16
+  mita_topk: 16

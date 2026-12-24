@@ -1,0 +1,39 @@
+# V-LG2 with global_scale 1.0 (effective residual strength ~14%).
+#
+# Dose-response probe, strongest setting: roughly ten times the default
+# intensity.  If AP drops here while 1.4% gains and ~100% (the P4/AIFI
+# experiments) gains nothing, the paper has a clean dose-response curve and the
+# claim becomes "global context helps only as a small gated residual", which is
+# stronger than "this particular placement helps".
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/dose/V-LG2_gs10
+
+use_amp: True
+use_ema: True
+epoches: 36
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  attn_type: vanilla
+  fuse_type: lg_mita
+  fuse_blocks: [0]
+  fuse_local_blocks: 2
+  fuse_ffn: 1024
+  fuse_pool_size: 5
+  fuse_topk: 16
+  fuse_level_embed: True
+  fuse_gamma_init: 0.0
+  fuse_global_scale: 1.0

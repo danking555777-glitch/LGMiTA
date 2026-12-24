@@ -1,0 +1,50 @@
+# P3-B5: identical to P3-B16 except pool_size 5 (M = 25 landmarks).
+#
+# The landmark-budget control. Keeping everything else fixed makes this a clean
+# single-variable ablation:
+#
+#     P3-B5  -> 25 landmarks, each covering 32x32 tokens (256x256 px)
+#     P3-B16 -> 256 landmarks, each covering 10x10 tokens (80x80 px)
+#
+# Reading the result
+# ------------------
+#   B16 > B5 by a clear margin  -> the coarse landmark grid was indeed the
+#                                  bottleneck for small objects, and denser
+#                                  routing is what makes P3 global context work
+#   B16 ~= B5                   -> landmark granularity does not matter at P3;
+#                                  the (cheap) 25-landmark version is fine
+#   B16 < B5                    -> more landmarks overfit / dilute the routing;
+#                                  keep the small budget
+#
+# The prior for B16 > B5 comes from the CCFM experiments at 640: LG-MiTA's APS
+# gain was very unstable (+0.38 / +0.58 / +2.44 across seeds) while APM moved
+# consistently (+0.69 / +0.60 / +0.27). The S4 grid there is 40x40 tokens with
+# 25 landmarks -- the same mismatch as P3 with pool 5 here.
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_1280.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/p3/P3-B5
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+epoches: 24
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [0, 2]
+  attn_type: [mita, vanilla]
+  mita_pool_size: 5
+  mita_topk: 16

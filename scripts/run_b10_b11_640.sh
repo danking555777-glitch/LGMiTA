@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# B10 (AIFI MiTA + CCFM CNN) then B11 (AIFI MiTA + MiTA fusion).
+# Same 8-epoch / batch-8 / seed-0 recipe as the existing 640 runs.
+set -u
+cd "$(dirname "$0")/.."
+
+PY="E:/Anaconda/anaconda/envs/mita/python.exe"
+LOG_DIR="output/20pct/logs"
+mkdir -p "$LOG_DIR"
+
+run_one() {
+  local name="$1"
+  local cfg="$2"
+  echo "[$(date '+%F %T')] START ${name}"
+  "$PY" -u tools/train.py -c "$cfg" --seed 0 --use-amp > "${LOG_DIR}/${name}.log" 2>&1
+  local rc=$?
+  echo "[$(date '+%F %T')] END ${name} rc=${rc}"
+  return ${rc}
+}
+
+run_one 640_b10 configs/rtdetrv2/20pct/rtdetr_r50_640_mita_b10_8e.yml || exit 1
+run_one 640_b11 configs/rtdetrv2/20pct/rtdetr_r50_640_mita_fusion_8e.yml    || exit 1
+
+echo "[$(date '+%F %T')] ALL DONE"

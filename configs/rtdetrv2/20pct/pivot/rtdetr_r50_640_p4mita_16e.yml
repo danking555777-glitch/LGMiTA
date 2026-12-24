@@ -1,0 +1,35 @@
+# R3-B: MiTA global context at P4, vanilla at P5 (the proposal).
+#
+# Compared against R3-A this isolates "MiTA vs full attention at P4 at nearly
+# zero cost"; compared against the baseline V-C3 (P5 only) it isolates "does P4
+# global context help, when it is cheap enough to be free".
+#
+# At P4 (1600 tokens at 640) MiTA costs about 0.05 GMACs versus 1.31 for full
+# attention, so this run is also the honest test of whether the mixture-of-top-k
+# structure carries information beyond simply using a cheaper full attention.
+__include__: [
+  '../../../dataset/coco20_fullval_detection.yml',
+  '../../../runtime.yml',
+  '../../include/dataloader_640.yml',
+  '../../include/optimizer.yml',
+  '../../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/pivot/R3-B_p4mita
+
+use_amp: True
+use_ema: True
+epoches: 16
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [1, 2]
+  attn_type: [mita, vanilla]
+  mita_pool_size: 5
+  mita_topk: 16

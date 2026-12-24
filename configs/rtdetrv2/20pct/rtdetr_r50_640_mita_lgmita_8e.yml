@@ -1,0 +1,35 @@
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/runs/M-LG2
+
+use_amp: True
+use_ema: True
+epoches: 8
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 4
+
+val_dataloader:
+  num_workers: 4
+
+# AIFI MiTA + LG-MiTA (CSPRep-2 local + MiTA global)
+HybridEncoder:
+  attn_type: mita
+  mita_pool_size: 5
+  mita_topk: 16
+  fuse_type: lg_mita
+  fuse_blocks: [0]
+  fuse_local_blocks: 2
+  fuse_ffn: 1024
+  fuse_pool_size: 5
+  fuse_topk: 16
+  fuse_level_embed: True
+  fuse_gamma_init: 0.0
+  fuse_global_scale: 0.1

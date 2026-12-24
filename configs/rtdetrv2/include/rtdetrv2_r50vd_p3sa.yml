@@ -1,0 +1,103 @@
+task: detection
+
+model: RTDETR
+criterion: RTDETRCriterionv2
+postprocessor: RTDETRPostProcessor
+
+
+use_focal_loss: True
+eval_spatial_size: [640, 640] # h w
+
+
+RTDETR:
+  backbone: PResNet
+  encoder: HybridEncoderP3Free
+  decoder: RTDETRTransformerv2
+
+
+PResNet:
+  depth: 50
+  variant: d
+  freeze_at: 0
+  # C2, C4, C5.  C3 is still computed internally by the backbone but is not used.
+  return_idx: [0, 2, 3]
+  num_stages: 4
+  freeze_norm: True
+  pretrained: True
+
+
+HybridEncoderP3Free:
+  # Encoder output order for P3S-A is [P3*, P4b, P5b].
+  in_channels: [1024, 2048]
+  feat_strides: [16, 32]
+
+  hidden_dim: 256
+  use_encoder_idx: [1]        # P5 is index 1 in the two-level stack
+  num_encoder_layers: 1
+  nhead: 8
+  dim_feedforward: 1024
+  dropout: 0.
+  enc_act: 'gelu'
+
+  expansion: 1.0
+  depth_mult: 1
+  act: 'silu'
+
+  # C2 detail branch: D3 (stride 8) and D4 (stride 16).
+  detail_enabled: True
+  detail_in_channels: 256
+  detail_dim: 64
+  detail_depth: 2
+  detail_downsample: 4
+  detail_local_blocks: 2
+  detail_ffn: 1024
+  detail_pool_size: 5
+  detail_topk: 16
+  detail_use_mita: True
+  detail_global_scale: 0.1
+  detail_gamma_init: 0.0
+
+  # P3* reconstruction: Q=D3p, KV=[D3p, P4b], level 0 = D3, level 1 = P4.
+  p3star_enabled: True
+  p3star_ffn: 512
+  p3star_pool_sizes: [8, 5]
+  p3star_topk: 32
+  p3star_global_scale: 0.1
+  p3star_gamma_init: 0.0
+
+
+RTDETRTransformerv2:
+  feat_channels: [256, 256, 256]
+  feat_strides: [8, 16, 32]
+  hidden_dim: 256
+  num_levels: 3
+
+  num_layers: 6
+  num_queries: 300
+
+  num_denoising: 100
+  label_noise_ratio: 0.5
+  box_noise_scale: 1.0 # 1.0 0.4
+
+  eval_idx: -1
+
+  num_points: [4, 4, 4]
+  cross_attn_method: default # default, discrete
+  query_select_method: default # default, agnostic
+
+
+RTDETRPostProcessor:
+  num_top_queries: 300
+
+
+RTDETRCriterionv2:
+  weight_dict: {loss_vfl: 1, loss_bbox: 5, loss_giou: 2,}
+  losses: ['vfl', 'boxes', ]
+  alpha: 0.75
+  gamma: 2.0
+
+  matcher:
+    type: HungarianMatcher
+    weight_dict: {cost_class: 2, cost_bbox: 5, cost_giou: 2}
+    alpha: 0.25
+    gamma: 2.0

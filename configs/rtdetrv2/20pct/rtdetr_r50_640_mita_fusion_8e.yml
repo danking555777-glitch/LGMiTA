@@ -1,0 +1,33 @@
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/rtdetr_r50_640_mita_fusion
+
+use_amp: True
+use_ema: True
+epoches: 8
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 4
+
+val_dataloader:
+  num_workers: 4
+
+# B11: AIFI MiTA + MiTA fusion in fpn_blocks[0] (C5+C4 -> F4)
+HybridEncoder:
+  attn_type: mita
+  mita_pool_size: 5
+  mita_topk: 16
+  fuse_type: mita
+  fuse_blocks: [0]
+  fuse_ffn: 1024
+  fuse_pool_size: 5
+  fuse_topk: 16
+  fuse_level_embed: True
+  fuse_zero_init: True

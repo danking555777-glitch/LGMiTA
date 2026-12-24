@@ -1,0 +1,32 @@
+# P3-A at 640: original RT-DETR R50 with vanilla global attention at P3
+# (and the usual vanilla AIFI at P5). 16-epoch pilot matching the current
+# P3S-A pilot recipe: 640, 20% COCO, seed 0, AMP+EMA, workers=0.
+#
+# This is the 640 counterpart of the 1280 P3-A config:
+#   configs/rtdetrv2/20pct/pivot/rtdetr_r50_1280_p3_vanilla_24e.yml
+# It keeps the original P3 (not a reconstructed P3*) and is meant as a
+# same-budget full-attention reference for P3S-A.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/20pct/p3/P3-A_640_16e
+
+use_amp: True
+use_ema: True
+epoches: 16
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoder:
+  use_encoder_idx: [0, 2]
+  attn_type: [vanilla, vanilla]

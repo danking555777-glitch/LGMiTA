@@ -1,0 +1,17 @@
+__include__: [
+  '../dataset/coco_detection.yml',
+  '../runtime.yml',
+  './include/dataloader_1280.yml',
+  './include/optimizer.yml',
+  './include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/rtdetr_r50_1280_vanilla
+
+eval_spatial_size: [1280, 1280]
+
+use_amp: True
+use_ema: True
+
+HybridEncoder:
+  attn_type: vanilla

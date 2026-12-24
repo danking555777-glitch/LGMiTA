@@ -1,0 +1,21 @@
+__include__: [
+  '../dataset/coco20_fullval_detection.yml',
+  '../runtime.yml',
+  '../include/recipe_controlled.yml',
+  '../rtdetrv2/include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/controlled/rtdetr_r50_640_mita
+
+# controlled overrides: same CE criterion, no denoising, same queries
+criterion: DetrCriterion
+use_focal_loss: False
+RTDETRTransformerv2:
+  num_denoising: 0
+  num_layers: 6
+  num_queries: 300
+  score_dim: 81
+HybridEncoder:
+  attn_type: mita
+  mita_pool_size: 5
+  mita_topk: 16

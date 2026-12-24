@@ -1,0 +1,27 @@
+# Full model A: P3-free, C2 detail branch at P4, and MiTA cross-scale retrieval.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd_p3free.yml',
+]
+
+output_dir: ./output/20pct/p3free/P3F-A_anneal36
+
+use_amp: True
+use_ema: True
+epoches: 36
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoderP3Free:
+  detail_enabled: True
+  detail_use_mita: True
+  detail_global_scale: 0.1
+  detail_gamma_init: 0.0

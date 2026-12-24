@@ -1,0 +1,34 @@
+# DETR-R50 with a 6-layer encoder and 6-layer decoder.
+# The encoder layer is the same TransformerEncoderLayer used by RT-DETR AIFI.
+model: DETR
+criterion: DetrCriterion
+postprocessor: RTDETRPostProcessor
+
+eval_spatial_size: [640, 640]
+
+DETR:
+  backbone: PResNet
+  transformer: DETRTransformer
+
+PResNet:
+  depth: 50
+  variant: d
+  freeze_at: 0
+  return_idx: [3]
+  num_stages: 4
+  freeze_norm: True
+  pretrained: True
+
+DETRTransformer:
+  in_channels: [2048]
+  hidden_dim: 256
+  nhead: 8
+  num_encoder_layers: 6
+  num_decoder_layers: 6
+  dim_feedforward: 1024
+  dropout: 0.0
+  attn_type: vanilla
+  mita_pool_size: 5
+  mita_topk: 16
+  num_queries: 100
+  num_classes: 80

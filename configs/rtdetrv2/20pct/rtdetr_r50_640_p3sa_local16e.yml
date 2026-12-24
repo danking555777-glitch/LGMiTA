@@ -1,0 +1,29 @@
+# P3S-A local-only ablation: same as P3S-A, but the P3* global MiTA branch is
+# switched off via p3star_global_scale=0.  The P3* output is then
+# local3 = Conv3x3(D3) only; detail_fusion still has its P4 MiTA branch.
+#
+# Same 16-epoch pilot recipe as P3S-A_16e: 640, 20% COCO, seed 0,
+# AMP+EMA, workers=0, optimizer_anneal_36e.
+__include__: [
+  '../../dataset/coco20_fullval_detection.yml',
+  '../../runtime.yml',
+  '../include/dataloader_640.yml',
+  '../include/optimizer_anneal_36e.yml',
+  '../include/rtdetrv2_r50vd_p3sa.yml',
+]
+
+output_dir: ./output/20pct/p3sa_local_16e
+
+use_amp: True
+use_ema: True
+epoches: 16
+checkpoint_freq: 100
+
+train_dataloader:
+  num_workers: 0
+
+val_dataloader:
+  num_workers: 0
+
+HybridEncoderP3Free:
+  p3star_global_scale: 0.0
